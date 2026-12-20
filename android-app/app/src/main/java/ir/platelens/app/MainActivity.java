@@ -84,15 +84,17 @@ public final class MainActivity extends EnglishActivity {
     private Button logSettings;
     private AlertDialog logDialog;
     private final ActivityResultLauncher<String> permission=registerForActivityResult(
-    private final ActivityResultLauncher<String> videoPicker=registerForActivityResult(
-        new ActivityResultContracts.GetContent(), uri -> {
-            if(uri != null)
-                Toast.makeText(this,"فایل ویدئو انتخاب شد",Toast.LENGTH_SHORT).show();
-    });
         new ActivityResultContracts.RequestPermission(), granted -> {
             if(granted){denied=false;startCamera();}
             else{denied=true;status.setText(R.string.permission_denied);}
         });
+
+    private final ActivityResultLauncher<String> videoPicker=registerForActivityResult(
+        new ActivityResultContracts.GetContent(), uri -> {
+            if(uri != null)
+                Toast.makeText(this,"فایل ویدئو انتخاب شد",Toast.LENGTH_SHORT).show();
+        });
+
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);setContentView(R.layout.activity_main);
