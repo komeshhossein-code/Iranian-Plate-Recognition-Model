@@ -24,6 +24,12 @@
                 android:layout_height="48dp" android:minHeight="48dp" android:text="+" android:contentDescription="@string/zoom_in" android:enabled="false" />
         </LinearLayout>
     </FrameLayout>
+    <Button
+    android:id="@+id/select_video"
+    style="@style/ActionButton"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="انتخاب فیلم از حافظه" /> 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
         <Button android:id="@+id/history" style="@style/ActionButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/history" />
         <Button android:id="@+id/log_settings" style="@style/ActionButton" android:layout_width="0dp" android:layout_weight="1.5" android:layout_height="wrap_content" android:text="@string/log_settings" />
