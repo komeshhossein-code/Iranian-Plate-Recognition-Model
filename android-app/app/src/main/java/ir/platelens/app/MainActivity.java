@@ -59,7 +59,7 @@ public final class MainActivity extends EnglishActivity {
     private PlateTextView plateText;
     private ImageView cropView;
     private TextView status,quality,timing;
-    private Button toggle,torch,copy,backend,zoomIn,zoomOut,zoomReset;
+    private Button toggle,torch,copy,backend,zoomIn,zoomOut,zoomReset,selectVideo;
     private float requestedZoom=1f,minZoom=1f,maxZoom=1f;
     private int zoomRequest=0;
     private volatile boolean zoomChanging=false;
@@ -84,6 +84,11 @@ public final class MainActivity extends EnglishActivity {
     private Button logSettings;
     private AlertDialog logDialog;
     private final ActivityResultLauncher<String> permission=registerForActivityResult(
+    private final ActivityResultLauncher<String> videoPicker=registerForActivityResult(
+        new ActivityResultContracts.GetContent(), uri -> {
+            if(uri != null)
+                Toast.makeText(this,"فایل ویدئو انتخاب شد",Toast.LENGTH_SHORT).show();
+    });
         new ActivityResultContracts.RequestPermission(), granted -> {
             if(granted){denied=false;startCamera();}
             else{denied=true;status.setText(R.string.permission_denied);}
@@ -102,6 +107,10 @@ public final class MainActivity extends EnglishActivity {
         status=findViewById(R.id.status);quality=findViewById(R.id.quality);timing=findViewById(R.id.timing);
         backend=findViewById(R.id.backend);toggle=findViewById(R.id.toggle);torch=findViewById(R.id.torch);copy=findViewById(R.id.copy);
         zoomIn=findViewById(R.id.zoom_in);zoomOut=findViewById(R.id.zoom_out);zoomReset=findViewById(R.id.zoom_reset);
+        selectVideo=findViewById(R.id.select_video);
+        selectVideo.setOnClickListener(v ->
+            videoPicker.launch("video/*")
+        );
         zoomIn.setOnClickListener(v->setZoom(requestedZoom*1.25f));
         zoomOut.setOnClickListener(v->setZoom(requestedZoom/1.25f));
         zoomReset.setOnClickListener(v->setZoom(1f));
