@@ -362,15 +362,17 @@ public final class MainActivity extends EnglishActivity {
             retriever.release();
 
            if (session.get() == frameSession) {
-                runOnUiThread(() -> {
-                running = false;
-                toggle.setText(R.string.start);
-                status.setText("پردازش ویدئو پایان یافت");
-    });
-        } 
+              runOnUiThread(() -> {
+                  if (session.get() != frameSession) return;
+
+                  running = false;
+                  toggle.setText(R.string.start);
+                  status.setText("پردازش ویدئو پایان یافت");
+              }); 
+           }
         }
     });
-        }
+  }
     private void publish(String result,Bitmap frame,long started,int frameSession){
         if(!running||session.get()!=frameSession)return;
         try {
