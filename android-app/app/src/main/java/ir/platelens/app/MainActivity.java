@@ -1,5 +1,6 @@
 package ir.platelens.app;
 
+import android.media.MediaMetadataRetriever;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
@@ -92,7 +93,7 @@ public final class MainActivity extends EnglishActivity {
     private final ActivityResultLauncher<String> videoPicker=registerForActivityResult(
         new ActivityResultContracts.GetContent(), uri -> {
             if(uri != null)
-                Toast.makeText(this,"فایل ویدئو انتخاب شد",Toast.LENGTH_SHORT).show();
+            processVideo(uri);
         });
 
 
@@ -298,6 +299,78 @@ public final class MainActivity extends EnglishActivity {
             if(raw!=null)raw.recycle();
         }
     }
+        private void processVideo(Uri uri) {
+            if (!ready || engine == null) {
+            Toast.makeText(this, "موتور تشخیص هنوز آماده نیست", Toast.LENGTH_SHORT).show();
+            return;
+    } 
+            stopCamera();
+            running = true;
+            toggle.setText(R.string.pause);
+            status.setText("در حال آماده‌سازی ویدئو...");
+    final int frameSession = session.incrementAndGet();
+            worker.execute(() -> {
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+
+        try {
+            retriever.setDataSource(this, uri);
+
+            String durationValue = retriever.extractMetadata(
+                MediaMetadataRetriever.METADATA_KEY_DURATION
+            );
+
+            if (durationValue == null) {
+                throw new Exception("مدت ویدئو مشخص نیست");
+            }
+
+            long durationUs = Long.parseLong(durationValue) * 1000L;
+
+            for (long timeUs = 0; timeUs < durationUs;
+                 timeUs += 500000L) {
+
+                if (!running || session.get() != frameSession) break;
+
+                Bitmap frame = retriever.getFrameAtTime(
+                    timeUs,
+                    MediaMetadataRetriever.OPTION_CLOSEST
+                );
+
+                if (frame == null) continue;
+
+                long started = SystemClock.elapsedRealtime();
+
+                try {
+                    String result = engine.detect(
+                        frame,
+                        partial -> publish(partial, frame, started, frameSession)
+                    );
+
+                    publish(result, frame, started, frameSession);
+
+                } finally {
+                    frame.recycle();
+                }
+            }
+
+        } catch (Exception error) {
+            Log.e("PlateLens", "Video processing failed", error);
+            runOnUiThread(() ->
+                Toast.makeText(this, "خطا در پردازش ویدئو", Toast.LENGTH_LONG).show()
+            );
+
+        } finally {
+            retriever.release();
+
+           if (session.get() == frameSession) {
+                runOnUiThread(() -> {
+                running = false;
+                toggle.setText(R.string.start);
+                status.setText("پردازش ویدئو پایان یافت");
+    });
+        } 
+        }
+    });
+        }
     private void publish(String result,Bitmap frame,long started,int frameSession){
         if(!running||session.get()!=frameSession)return;
         try {
