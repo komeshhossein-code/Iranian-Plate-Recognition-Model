@@ -1,14 +1,26 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:layoutDirection="ltr" android:background="@color/background" android:padding="16dp">
+    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layoutDirection="ltr"
+        android:background="@color/background"
+        android:padding="16dp">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/title" android:textColor="@color/foreground" android:textSize="25sp"
         android:textStyle="bold" android:gravity="start" android:accessibilityHeading="true" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/offline" android:textColor="@color/accent" android:textSize="13sp"
         android:gravity="start" android:paddingBottom="12dp" />
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:background="#000000">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:background="#000000">
         <androidx.camera.view.PreviewView android:id="@+id/preview" android:layout_width="match_parent"
             android:layout_height="match_parent" android:contentDescription="@string/preview_description" />
         <ir.platelens.app.PlateOverlay android:id="@+id/overlay" android:layout_width="match_parent"
@@ -64,3 +76,4 @@
             android:layout_height="wrap_content" android:layout_weight="1.3" android:text="@string/copy" android:enabled="false" />
     </LinearLayout>
 </LinearLayout>
+</ScrollView>
