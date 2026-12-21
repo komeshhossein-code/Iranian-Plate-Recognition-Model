@@ -328,14 +328,23 @@ public final class MainActivity extends EnglishActivity {
             for (long timeUs = 0; timeUs < durationUs;
                  timeUs += 500000L) {
 
-                if (!running || session.get() != frameSession) break;
+            if (!running || session.get() != frameSession) break;
 
-                Bitmap frame = retriever.getFrameAtTime(
-                    timeUs,
-                    MediaMetadataRetriever.OPTION_CLOSEST
-                );
+            Bitmap extracted = retriever.getFrameAtTime(
+            timeUs,
+            MediaMetadataRetriever.OPTION_CLOSEST
+            );
 
-                if (frame == null) continue;
+            if (extracted == null) continue;
+
+            Bitmap frame = extracted;
+
+            if (extracted.getConfig() != Bitmap.Config.ARGB_8888) {
+            frame = extracted.copy(Bitmap.Config.ARGB_8888, false);
+            extracted.recycle();
+
+            if (frame == null) continue;
+               }
 
                 long started = SystemClock.elapsedRealtime();
 
