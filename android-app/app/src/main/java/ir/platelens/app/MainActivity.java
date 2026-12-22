@@ -76,6 +76,7 @@ public final class MainActivity extends EnglishActivity {
     private NativeEngine engine;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private volatile boolean running=false;
+    private boolean videoMode=false;
     private volatile boolean analyzedFrame=false;
     private boolean ready=false,lightOn=false,denied=false;
     private long lastAnalysis=0;
@@ -310,6 +311,7 @@ public final class MainActivity extends EnglishActivity {
                 return;
             } 
             stopCamera();
+            videoMode = true;
             
             preview.setVisibility(View.GONE);
             videoView.setVisibility(View.VISIBLE);
