@@ -353,7 +353,7 @@ public final class MainActivity extends EnglishActivity {
             long durationUs = Long.parseLong(durationValue) * 1000L;
 
             for (long timeUs = 0; timeUs < durationUs;
-                 timeUs += 500000L) {
+                 timeUs += 50000L) {
 
             if (!running || session.get() != frameSession) break;
             while (videoPaused && running && session.get() == frameSession) {
