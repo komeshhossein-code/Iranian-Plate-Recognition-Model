@@ -49,6 +49,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.Collections;
 import java.util.List;
+import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -349,12 +350,13 @@ public final class MainActivity extends EnglishActivity {
                 long started = SystemClock.elapsedRealtime();
 
                 try {
+            final Bitmap detectFrame = frame;
                     String result = engine.detect(
                         frame,
-                        partial -> publish(partial, frame, started, frameSession)
+                        partial -> publish(partial,detectFrame, started, frameSession)
                     );
 
-                    publish(result, frame, started, frameSession);
+                    publish(result,detectFrame, started, frameSession);
 
                 } finally {
                     frame.recycle();
@@ -367,8 +369,12 @@ public final class MainActivity extends EnglishActivity {
                 Toast.makeText(this, "خطا در پردازش ویدئو", Toast.LENGTH_LONG).show()
             );
 
-        } finally {
-            retriever.release();
+            } finally {
+                try {
+                    retriever.release();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
 
            if (session.get() == frameSession) {
               runOnUiThread(() -> {
