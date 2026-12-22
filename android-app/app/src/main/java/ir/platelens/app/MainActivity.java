@@ -310,6 +310,12 @@ public final class MainActivity extends EnglishActivity {
                 return;
             } 
             stopCamera();
+            
+            preview.setVisibility(View.GONE);
+            videoView.setVisibility(View.VISIBLE);
+            videoView.setOnPreparedListener(mediaPlayer -> videoView.start());
+            videoView.setVideoURI(uri);
+            
             running = true;
             toggle.setText(R.string.pause);
             status.setText("در حال آماده‌سازی ویدئو...");
