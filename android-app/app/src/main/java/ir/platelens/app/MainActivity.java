@@ -134,15 +134,15 @@ public final class MainActivity extends EnglishActivity {
         });
         toggle.setOnClickListener(v->{
             if(!ready)return;
-                 if(videoMode){
-                     if(videoView.isPlaying()){
-                         videoView.pause();
-                         videoPaused = true;
-                         toggle.setText(R.string.start);
-                     }else{
-                         videoView.start();
-                         videoPaused = false;
-                         toggle.setText(R.string.pause);
+            if(videoMode){
+                if(videoView.isPlaying()){
+                    videoView.pause();
+                    videoPaused = true;
+                    toggle.setText(R.string.start);
+                }else{
+                    videoView.start();
+                    videoPaused = false;
+                    toggle.setText(R.string.pause);
                 }
                 return;
             }
@@ -325,6 +325,7 @@ public final class MainActivity extends EnglishActivity {
             } 
             stopCamera();
             videoMode = true;
+            videoPaused = false;
             
             preview.setVisibility(View.GONE);
             videoView.setVisibility(View.VISIBLE);
@@ -355,10 +356,14 @@ public final class MainActivity extends EnglishActivity {
                  timeUs += 500000L) {
 
             if (!running || session.get() != frameSession) break;
+            while (videoPaused && running && session.get() == frameSession) {
+                SystemClock.sleep(50);
+            }
 
+            if (!running || session.get() != frameSession) break;
             Bitmap extracted = retriever.getFrameAtTime(
-            timeUs,
-            MediaMetadataRetriever.OPTION_CLOSEST
+                timeUs,
+                MediaMetadataRetriever.OPTION_CLOSEST
             );
 
             if (extracted == null) continue;
