@@ -28,6 +28,7 @@ import androidx.camera.core.ZoomState;
 import androidx.lifecycle.LiveData;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.VideoView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.ComponentActivity;
