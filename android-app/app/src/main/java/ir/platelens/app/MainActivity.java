@@ -77,6 +77,7 @@ public final class MainActivity extends EnglishActivity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private volatile boolean running=false;
     private boolean videoMode=false;
+    private volatile boolean videoPaused=false;
     private volatile boolean analyzedFrame=false;
     private boolean ready=false,lightOn=false,denied=false;
     private long lastAnalysis=0;
@@ -133,13 +134,15 @@ public final class MainActivity extends EnglishActivity {
         });
         toggle.setOnClickListener(v->{
             if(!ready)return;
-            if(videoMode){
-                if(videoView.isPlaying()){
-                    videoView.pause();
-                    toggle.setText(R.string.start);
-                }else{
-                    videoView.start();
-                    toggle.setText(R.string.pause);
+                 if(videoMode){
+                     if(videoView.isPlaying()){
+                         videoView.pause();
+                         videoPaused = true;
+                         toggle.setText(R.string.start);
+                     }else{
+                         videoView.start();
+                         videoPaused = false;
+                         toggle.setText(R.string.pause);
                 }
                 return;
             }
