@@ -93,8 +93,9 @@ public final class MainActivity extends EnglishActivity {
 
     private final ActivityResultLauncher<String> videoPicker=registerForActivityResult(
         new ActivityResultContracts.GetContent(), uri -> {
-            if(uri != null)
-            processVideo(uri);
+            if (uri != null) {
+                processVideo(uri);
+            }
         });
 
 
