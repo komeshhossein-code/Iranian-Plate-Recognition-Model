@@ -23,6 +23,11 @@
         android:background="#000000">
         <androidx.camera.view.PreviewView android:id="@+id/preview" android:layout_width="match_parent"
             android:layout_height="match_parent" android:contentDescription="@string/preview_description" />
+        <VideoView
+            android:id="@+id/video_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
         <ir.platelens.app.PlateOverlay android:id="@+id/overlay" android:layout_width="match_parent"
             android:layout_height="match_parent" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="wrap_content" android:layout_height="56dp"
