@@ -109,6 +109,7 @@ public final class MainActivity extends EnglishActivity {
             view.setPadding(padding+bars.left,padding+bars.top,padding+bars.right,padding+bars.bottom);return insets;
         });
         preview=findViewById(R.id.preview);preview.setScaleType(PreviewView.ScaleType.FIT_CENTER);
+        videoView=findViewById(R.id.video_view);
         preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         overlay=findViewById(R.id.overlay);plateText=findViewById(R.id.plate_text);cropView=findViewById(R.id.crop);
         status=findViewById(R.id.status);quality=findViewById(R.id.quality);timing=findViewById(R.id.timing);
