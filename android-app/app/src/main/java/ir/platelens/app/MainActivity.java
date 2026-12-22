@@ -58,6 +58,7 @@ import org.json.JSONObject;
 
 public final class MainActivity extends EnglishActivity {
     private PreviewView preview;
+    private VideoView videoView;
     private PlateOverlay overlay;
     private PlateTextView plateText;
     private ImageView cropView;
