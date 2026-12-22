@@ -352,46 +352,76 @@ public final class MainActivity extends EnglishActivity {
 
             long durationUs = Long.parseLong(durationValue) * 1000L;
 
+
             for (long timeUs = 0; timeUs < durationUs;
-                 timeUs += 50000L) {
+                 timeUs += 200000L) {
 
-            if (!running || session.get() != frameSession) break;
-            while (videoPaused && running && session.get() == frameSession) {
-                SystemClock.sleep(50);
-            }
+                Bitmap bestFrame = null;
+                double bestScore = -1;
 
-            if (!running || session.get() != frameSession) break;
-            Bitmap extracted = retriever.getFrameAtTime(
-                timeUs,
-                MediaMetadataRetriever.OPTION_CLOSEST
-            );
+                for (int sample = 0; sample < 4 &&
+                     timeUs + sample * 50000L < durationUs; sample++) {
 
-            if (extracted == null) continue;
+                    if (!running || session.get() != frameSession) break;
 
-            Bitmap frame = extracted;
+                    while (videoPaused && running &&
+                           session.get() == frameSession) {
+                        SystemClock.sleep(50);
+                    }
 
-            if (extracted.getConfig() != Bitmap.Config.ARGB_8888) {
-            frame = extracted.copy(Bitmap.Config.ARGB_8888, false);
-            extracted.recycle();
+                    if (!running || session.get() != frameSession) break;
 
-            if (frame == null) continue;
-               }
+                    Bitmap extracted = retriever.getFrameAtTime(
+                        timeUs + sample * 50000L,
+                        MediaMetadataRetriever.OPTION_CLOSEST
+                    );
+
+                    if (extracted == null) continue;
+
+                    Bitmap candidate = extracted;
+
+                    if (extracted.getConfig() != Bitmap.Config.ARGB_8888) {
+                        candidate = extracted.copy(Bitmap.Config.ARGB_8888, false);
+                        extracted.recycle();
+
+                        if (candidate == null) continue;
+                    }
+
+                    double score = sharpnessScore(candidate);
+
+                    if (score > bestScore) {
+                        if (bestFrame != null) bestFrame.recycle();
+                        bestFrame = candidate;
+                        bestScore = score;
+                    } else {
+                        candidate.recycle();
+                    }
+                }
+
+                if (!running || session.get() != frameSession) {
+                    if (bestFrame != null) bestFrame.recycle();
+                    break;
+                }
+
+                if (bestFrame == null) continue;
 
                 long started = SystemClock.elapsedRealtime();
 
                 try {
-            final Bitmap detectFrame = frame;
+                    final Bitmap detectFrame = bestFrame;
+
                     String result = engine.detect(
-                        frame,
-                        partial -> publish(partial,detectFrame, started, frameSession)
+                        detectFrame,
+                        partial -> publish(partial, detectFrame, started, frameSession)
                     );
 
-                    publish(result,detectFrame, started, frameSession);
+                    publish(result, detectFrame, started, frameSession);
 
                 } finally {
-                    frame.recycle();
+                    bestFrame.recycle();
                 }
             }
+
 
         } catch (Exception error) {
             Log.e("PlateLens", "Video processing failed", error);
@@ -418,6 +448,48 @@ public final class MainActivity extends EnglishActivity {
         }
     });
   }
+
+        private double sharpnessScore(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int[] pixels = new int[width * height];
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+
+        double score = 0;
+        int count = 0;
+
+        for (int y = 1; y < height - 1; y += 4) {
+            for (int x = 1; x < width - 1; x += 4) {
+                int center = pixels[y * width + x];
+                int left = pixels[y * width + x - 1];
+                int right = pixels[y * width + x + 1];
+                int top = pixels[(y - 1) * width + x];
+                int bottom = pixels[(y + 1) * width + x];
+
+                int c = (center >> 16 & 255) +
+                        (center >> 8 & 255) +
+                        (center & 255);
+                int l = (left >> 16 & 255) +
+                        (left >> 8 & 255) +
+                        (left & 255);
+                int r = (right >> 16 & 255) +
+                        (right >> 8 & 255) +
+                        (right & 255);
+                int t = (top >> 16 & 255) +
+                        (top >> 8 & 255) +
+                        (top & 255);
+                int b = (bottom >> 16 & 255) +
+                        (bottom >> 8 & 255) +
+                        (bottom & 255);
+
+                int laplacian = 4 * c - l - r - t - b;
+                score += (double) laplacian * laplacian;
+                count++;
+            }
+        }
+
+        return count == 0 ? 0 : score / count;
+        }
     private void publish(String result,Bitmap frame,long started,int frameSession){
         if(!running||session.get()!=frameSession)return;
         try {
