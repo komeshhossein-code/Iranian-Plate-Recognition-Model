@@ -303,9 +303,9 @@ public final class MainActivity extends EnglishActivity {
     }
         private void processVideo(Uri uri) {
             if (!ready || engine == null) {
-            Toast.makeText(this, "موتور تشخیص هنوز آماده نیست", Toast.LENGTH_SHORT).show();
-            return;
-    } 
+                Toast.makeText(this, "موتور تشخیص هنوز آماده نیست", Toast.LENGTH_SHORT).show();
+                return;
+            } 
             stopCamera();
             running = true;
             toggle.setText(R.string.pause);
