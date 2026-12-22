@@ -133,6 +133,16 @@ public final class MainActivity extends EnglishActivity {
         });
         toggle.setOnClickListener(v->{
             if(!ready)return;
+            if(videoMode){
+                if(videoView.isPlaying()){
+                    videoView.pause();
+                    toggle.setText(R.string.start);
+                }else{
+                    videoView.start();
+                    toggle.setText(R.string.pause);
+                }
+                return;
+            }
             if(running){stopCamera();return;}
             if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED)startCamera();
             else if(denied&&!shouldShowRequestPermissionRationale(Manifest.permission.CAMERA))
